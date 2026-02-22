@@ -2,7 +2,9 @@
 import { GoogleGenAI, Type } from "@google/genai";
 import { JobPosting, JobMonitor } from "../types";
 
-const ai = new GoogleGenAI({ apiKey: process.env.API_KEY || '' });
+const apiKey = process.env.API_KEY || process.env.GEMINI_API_KEY || '';
+console.log('[JobPulse] API Key loaded:', apiKey ? `${apiKey.substring(0, 8)}...` : 'MISSING!');
+const ai = new GoogleGenAI({ apiKey });
 
 /**
  * Checks for new jobs using Gemini with Google Search grounding.
@@ -12,11 +14,11 @@ export const checkJobsWithGemini = async (monitor: JobMonitor): Promise<JobPosti
   try {
     const { filters } = monitor;
     const isGeneralSearch = monitor.platform === 'Google Search';
-    
+
     // Explicit instructions for the AI on where to look
     // Updated to include the comprehensive list of major platforms requested by the user
-    const sourceContext = isGeneralSearch 
-      ? "Scan the entire web, specifically prioritizing: LinkedIn, Unstop, Wellfound (AngelList), Fiverr, Upwork, Jobrapido, Remotely, Glassdoor, Indeed, Naukri, Internshala, and other major global job boards." 
+    const sourceContext = isGeneralSearch
+      ? "Scan the entire web, specifically prioritizing: LinkedIn, Unstop, Wellfound (AngelList), Fiverr, Upwork, Jobrapido, Remotely, Glassdoor, Indeed, Naukri, Internshala, and other major global job boards."
       : `Scan specifically this URL: ${monitor.url}`;
 
     const prompt = `
@@ -51,8 +53,9 @@ export const checkJobsWithGemini = async (monitor: JobMonitor): Promise<JobPosti
       Output strictly valid JSON.
     `;
 
+    console.log('[JobPulse] Scanning for:', monitor.keywords, '| Filters:', JSON.stringify(monitor.filters));
     const response = await ai.models.generateContent({
-      model: "gemini-3-flash-preview",
+      model: "gemini-2.0-flash",
       contents: prompt,
       config: {
         tools: [{ googleSearch: {} }],
@@ -74,10 +77,12 @@ export const checkJobsWithGemini = async (monitor: JobMonitor): Promise<JobPosti
       }
     });
 
+    console.log('[JobPulse] Raw response:', response.text);
     const results = JSON.parse(response.text || '[]');
-    
-    const validResults = results.filter((job: any) => 
-      job.url && 
+    console.log('[JobPulse] Parsed results:', results.length, 'jobs found');
+
+    const validResults = results.filter((job: any) =>
+      job.url &&
       job.url.startsWith('http') &&
       job.title
     );
@@ -93,8 +98,9 @@ export const checkJobsWithGemini = async (monitor: JobMonitor): Promise<JobPosti
       isNew: true,
       summary: job.summary
     }));
-  } catch (error) {
-    console.error("Gemini job check failed:", error);
+  } catch (error: any) {
+    console.error('[JobPulse] Gemini FAILED:', error?.message || error);
+    console.error('[JobPulse] Full error:', JSON.stringify(error, null, 2));
     return [];
   }
 };

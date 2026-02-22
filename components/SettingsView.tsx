@@ -39,7 +39,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onRequestPermission, onClea
               <p className="font-semibold">Push Notifications</p>
               <p className="text-[11px] text-[#F5F5DC]/40">Alert as soon as jobs are found</p>
             </div>
-            <button 
+            <button
               onClick={handleToggleNotify}
               className={`w-12 h-6 rounded-full transition-all relative ${notifyEnabled ? 'bg-[#F5F5DC]' : 'bg-[#121212] border border-[#F5F5DC]/20'}`}
             >
@@ -68,9 +68,9 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onRequestPermission, onClea
           </div>
           <div className="flex items-center justify-between py-3">
             <p className="font-semibold">Frequency</p>
-            <span className="text-xs font-bold text-[#F5F5DC] bg-[#F5F5DC]/10 px-2 py-1 rounded-md">Every 2 mins</span>
+            <span className="text-xs font-bold text-[#F5F5DC] bg-[#F5F5DC]/10 px-2 py-1 rounded-md">Every 5 min</span>
           </div>
-          <button 
+          <button
             onClick={onClearHistory}
             className="w-full text-left py-3 text-red-500 font-bold text-sm active:opacity-50 transition-opacity"
           >
